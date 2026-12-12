@@ -1,311 +1,412 @@
 /* src/components/AlreadyPremiumPage.module.css */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap');
+/* Tela "Você já é Premium" — identidade UnBot (tema claro + passe premium) */
 
-/*
-  Nota: Se estas variáveis são para uso global, considere movê-las
-  para um arquivo CSS global (ex: src/index.css) e importá-lo
-  no seu arquivo de entrada principal (main.jsx ou App.jsx).
-  Se forem apenas para este componente, elas funcionarão aqui.
-*/
-:root {
-  --premium-gold: #FFD700;
-  --premium-dark-gold: #FFA500;
-  --background-gradient-start: #1a1a2e;
-  --background-gradient-end: #16213e;
-  --card-background: rgba(255, 255, 255, 0.05);
-  --text-color: #e0e0e0;
-  --text-color-light: #ffffff;
-  --button-bg: linear-gradient(135deg, var(--premium-gold), var(--premium-dark-gold));
-  --button-text-color: #2c2c2c;
-  --shadow-color: rgba(255, 215, 0, 0.3);
-}
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
 
-.premiumContainer { /* Alterado para camelCase para facilitar o uso no JS, mas o CSS original também funciona com styles['premium-container'] */
+.page {
+  position: relative;
+  min-height: 100dvh;
+  padding: 36px 20px;
   display: flex;
-  justify-content: center;
   align-items: center;
-  min-height: 100vh;
-  font-family: 'Poppins', sans-serif;
-  background: linear-gradient(135deg, var(--background-gradient-start), var(--background-gradient-end));
-  color: var(--text-color);
+  justify-content: center;
+  background: #f5f5f7;
+  color: #17151f;
+  font-family: "Inter", -apple-system, sans-serif;
   overflow: hidden;
-  position: relative;
+  -webkit-font-smoothing: antialiased;
 }
 
-.premiumCard {
-  background: var(--card-background);
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
-  border-radius: 25px;
-  padding: 40px 50px;
-  text-align: center;
-  max-width: 550px;
-  width: 90%;
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.1);
-  position: relative;
-  z-index: 1;
-  overflow: hidden;
-  border: 1px solid rgba(255, 215, 0, 0.2);
-  animation: fadeInCard 1s ease-out forwards;
-}
-
-@keyframes fadeInCard {
-  from {
-    opacity: 0;
-    transform: translateY(30px) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-.shineOverlay {
+/* fundo sutil com grade + halo violeta */
+.bgGrid {
   position: absolute;
-  top: 0;
-  left: -150%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    100deg,
-    transparent,
-    rgba(255, 215, 0, 0.15),
-    transparent
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(23, 21, 31, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 21, 31, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 65% 65% at 50% 48%,
+    #000 18%,
+    transparent 76%
   );
-  transform: skewX(-25deg);
-  animation: shine 5s infinite 1s;
+  mask-image: radial-gradient(
+    ellipse 65% 65% at 50% 48%,
+    #000 18%,
+    transparent 76%
+  );
   pointer-events: none;
 }
 
-@keyframes shine {
+.bgAura {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 680px;
+  height: 680px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  background: radial-gradient(
+    circle,
+    rgba(109, 40, 217, 0.13) 0%,
+    rgba(139, 92, 246, 0.05) 42%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+/* anéis pulsantes suaves atrás do card (assinatura UnBot) */
+.pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  height: 620px;
+  transform: translate(-50%, -50%);
+  z-index: 0;
+  pointer-events: none;
+}
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(109, 40, 217, 0.22);
+  opacity: 0;
+  animation: ubp-prem-pulse 4.2s ease-out infinite;
+}
+.ring:nth-child(2) {
+  animation-delay: 1.4s;
+}
+.ring:nth-child(3) {
+  animation-delay: 2.8s;
+}
+@keyframes ubp-prem-pulse {
   0% {
-    left: -150%;
-  }
-  50% {
-    left: 150%;
+    transform: scale(0.55);
+    opacity: 0.55;
   }
   100% {
-    left: 150%;
-  }
-}
-
-.premiumIcon {
-  margin-bottom: 20px;
-  filter: drop-shadow(0px 5px 15px var(--shadow-color));
-  animation: iconFloat 3s ease-in-out infinite;
-}
-
-/*
-  As regras abaixo que tentavam estilizar o SVG internamente
-  via classe .premium-icon (ex: .premium-icon svg path)
-  foram removidas. A estilização do SVG (cores, gradientes) agora
-  é feita principalmente via atributos diretos no JSX do SVG
-  e pela classe aplicada ao elemento <svg> principal (styles.premiumIcon).
-  O gradiente goldGradient é definido e usado diretamente no SVG.
-*/
-
-@keyframes iconFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.premiumTitle {
-  font-size: 2.5rem;
-  font-weight: 700;
-  color: var(--text-color-light);
-  margin-bottom: 15px;
-  background: linear-gradient(135deg, var(--premium-gold), var(--premium-dark-gold));
-  -webkit-background-clip: text;
-  background-clip: text; /* Adicionado para compatibilidade */
-  -webkit-text-fill-color: transparent;
-  animation: textPopIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s forwards;
-  opacity: 0;
-  transform: scale(0.8);
-}
-
-@keyframes textPopIn {
-  from {
+    transform: scale(1.22);
     opacity: 0;
-    transform: scale(0.8) translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
-.premiumMessage { /* Adicionada esta classe que faltava no JSX original */
-  font-size: 1.1rem;
-  line-height: 1.7;
-  margin-bottom: 10px;
-  color: var(--text-color);
-}
-
-.premiumSubMessage {
-  font-size: 0.95rem;
-  line-height: 1.6;
-  margin-bottom: 30px;
-  color: #b0b0b0;
-}
-
-.premiumButton {
-  display: inline-block;
-  background: var(--button-bg);
-  color: var(--button-text-color);
-  padding: 14px 30px;
-  border-radius: 50px;
-  text-decoration: none;
-  font-weight: 600;
-  font-size: 1rem;
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+/* card principal */
+.card {
   position: relative;
-  overflow: hidden;
   z-index: 1;
+  width: 100%;
+  max-width: 490px;
+  padding: clamp(28px, 4.5vw, 40px) clamp(22px, 4vw, 36px);
+  border-radius: 24px;
+  border: 1px solid #e6e5eb;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 30px 70px -34px rgba(23, 21, 31, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 
-.premiumButton:before {
+.emblem {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 19px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, #f3eeff, #e8ddff);
+  border: 1px solid rgba(109, 40, 217, 0.2);
+  color: #6d28d9;
+  font-size: 1.75rem;
+  box-shadow: 0 14px 28px -14px rgba(109, 40, 217, 0.55);
+}
+
+.emblemCheck {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: #157a4f;
+  color: #ffffff;
+  font-size: 0.78rem;
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 4px 10px -2px rgba(21, 122, 79, 0.5);
+}
+
+.title {
+  margin: 18px 0 0;
+  font-size: clamp(1.7rem, 3.2vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -0.032em;
+  line-height: 1.1;
+  color: #17151f;
+}
+
+.title em {
+  font-style: normal;
+  color: #6d28d9;
+}
+
+.subtitle {
+  margin: 9px 0 0;
+  max-width: 34ch;
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: #64616f;
+}
+
+/* Passe Premium UnBot (estilo assinatura visual escura/violeta) */
+.pass {
+  position: relative;
+  width: 100%;
+  margin-top: 24px;
+  padding: 20px 22px;
+  border-radius: 18px;
+  text-align: left;
+  color: #ffffff;
+  overflow: hidden;
+  background: linear-gradient(135deg, #161124 0%, #2b1857 58%, #5b21b6 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 22px 44px -20px rgba(45, 26, 89, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.pass::before {
   content: "";
   position: absolute;
-  top: 0;
-  left: -100%;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(
-    120deg,
-    transparent,
-    rgba(255, 255, 255, 0.3),
-    transparent
+  top: -45%;
+  right: -18%;
+  width: 210px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(196, 160, 255, 0.36),
+    transparent 68%
   );
-  transition: all 0.5s;
+  pointer-events: none;
 }
 
-.premiumButton:hover:before {
-  left: 100%;
-}
-
-.premiumButton:hover {
-  transform: translateY(-3px) scale(1.05);
-  box-shadow: 0 8px 20px var(--shadow-color), 0 0 20px var(--premium-gold);
-}
-
-.premiumButton:active {
-  transform: translateY(-1px) scale(1.02);
-}
-
-.backgroundShapes {
+.passShine {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
-  z-index: 0;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.14) 49%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  animation: ubp-pass-shine 5.5s ease-in-out infinite 1.2s;
+  pointer-events: none;
 }
-
-.shape {
-  position: absolute;
-  list-style: none;
-  display: block;
-  border-radius: 15%;
-  background-color: rgba(255, 215, 0, 0.08);
-  animation: animateShapes 20s linear infinite;
-  bottom: -150px;
-}
-
-.shape1 { /* Estas classes serão combinadas com 'shape' no JSX */
-  left: 10%;
-  width: 80px;
-  height: 80px;
-  animation-delay: 0s;
-  animation-duration: 15s;
-}
-
-.shape2 {
-  left: 25%;
-  width: 120px;
-  height: 120px;
-  animation-delay: 2s;
-  animation-duration: 18s;
-}
-
-.shape3 {
-  left: 50%;
-  width: 50px;
-  height: 50px;
-  animation-delay: 4s;
-  animation-duration: 12s;
-}
-
-.shape4 {
-  left: 75%;
-  width: 100px;
-  height: 100px;
-  animation-delay: 1s;
-  animation-duration: 20s;
-}
-.shape5 {
-  left: 90%;
-  width: 60px;
-  height: 60px;
-  animation-delay: 3s;
-  animation-duration: 16s;
-}
-
-@keyframes animateShapes {
-  0% {
-    transform: translateY(0) rotate(0deg);
-    opacity: 1;
-    border-radius: 15%;
+@keyframes ubp-pass-shine {
+  0%,
+  20% {
+    transform: translateX(-120%);
   }
+  55%,
   100% {
-    transform: translateY(-1000px) rotate(720deg);
-    opacity: 0;
-    border-radius: 50%;
+    transform: translateX(130%);
   }
 }
 
-/* Responsividade */
-@media (max-width: 768px) {
-  .premiumCard {
-    padding: 30px 30px;
-    max-width: 90%;
+.passTop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.passBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.passBrand img {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.passStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 100px;
+  background: rgba(200, 255, 46, 0.14);
+  border: 1px solid rgba(200, 255, 46, 0.36);
+  color: #c8ff2e;
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.passDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #c8ff2e;
+  box-shadow: 0 0 10px #c8ff2e;
+}
+
+.passDivider {
+  position: relative;
+  z-index: 1;
+  height: 1px;
+  margin: 18px 0 16px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.18),
+    rgba(255, 255, 255, 0.05)
+  );
+}
+
+.passFoot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.passMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.passLabel {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.6);
+}
+.passValue {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.passTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+}
+
+/* ações */
+.actions {
+  width: 100%;
+  margin-top: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.btnPrimary,
+.btnGhost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 18px;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s,
+    box-shadow 0.2s;
+}
+
+.btnPrimary {
+  border: 1px solid transparent;
+  background: #6d28d9;
+  color: #ffffff;
+  box-shadow: 0 10px 24px -10px rgba(109, 40, 217, 0.78);
+}
+.btnPrimary:hover {
+  background: #5b21b6;
+  box-shadow: 0 14px 28px -10px rgba(109, 40, 217, 0.88);
+}
+
+.btnGhost {
+  border: 1px solid #d2d0da;
+  background: #ffffff;
+  color: #17151f;
+}
+.btnGhost:hover {
+  border-color: #6d28d9;
+  color: #6d28d9;
+}
+
+.btnPrimary:active,
+.btnGhost:active {
+  transform: translateY(1px);
+}
+
+@media (max-width: 520px) {
+  .page {
+    padding: 24px 14px;
   }
-  .premiumTitle {
-    font-size: 2rem;
+  .pulse {
+    width: 380px;
+    height: 380px;
   }
-  .premiumMessage {
-    font-size: 1rem;
+  .card {
+    border-radius: 20px;
+    padding: 26px 18px;
   }
-  .premiumSubMessage {
-    font-size: 0.9rem;
+  .pass {
+    padding: 16px 16px;
   }
-  .premiumButton {
-    padding: 12px 25px;
-    font-size: 0.9rem;
-  }
-  .premiumIcon { /* Estilizando o ícone responsivamente se necessário */
-    width: 60px; /* O tamanho já é definido no SVG, mas pode ser ajustado aqui se a classe for aplicada */
-    height: 60px;
+  .actions {
+    grid-template-columns: 1fr;
   }
 }
 
-@media (max-width: 480px) {
-  .premiumTitle {
-    font-size: 1.7rem;
+@media (prefers-reduced-motion: reduce) {
+  .ring,
+  .passShine {
+    animation: none;
   }
-  .premiumMessage {
-    font-size: 0.9rem;
+  .pulse {
+    display: none;
   }
-   .premiumSubMessage {
-    font-size: 0.8rem;
-  }
-  .premiumButton {
-    padding: 10px 20px;
-    font-size: 0.85rem;
+  .btnPrimary,
+  .btnGhost {
+    transition: none;
   }
 }

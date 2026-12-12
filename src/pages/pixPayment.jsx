@@ -1,57 +1,105 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  FiAlertCircle,
+  FiArrowRight,
+  FiCheckCircle,
+  FiClock,
+  FiHash,
+  FiInbox,
+  FiXCircle,
+} from 'react-icons/fi';
 import api from '../api/api';
-import '../styles/CardPayment.css';
-import CreditCardButton from '../components/CreditCardButton';
-import BotaoPremium from '../components/BotaoPremium';
+import {
+  PaymentShell,
+  OrderSummaryCard,
+  PixMarkIcon,
+} from '../components/PaymentLayout';
+import { formatBRL, maskCPF } from '../utils/paymentFormat';
+
+const ease = [0.16, 1, 0.3, 1];
+
+function getStatusMeta(rawStatus) {
+  const normalized = String(rawStatus || '').toLowerCase();
+  if (normalized === 'pago' || normalized === 'integrado') {
+    return {
+      key: 'pago',
+      label: normalized === 'integrado' ? 'Pago' : rawStatus,
+      icon: <FiCheckCircle aria-hidden />,
+    };
+  }
+  if (normalized === 'cancelado' || normalized === 'expirado') {
+    return {
+      key: 'cancelado',
+      label: rawStatus,
+      icon: <FiXCircle aria-hidden />,
+    };
+  }
+  return {
+    key: 'pendente',
+    label: rawStatus || 'Pendente',
+    icon: <FiClock aria-hidden />,
+  };
+}
 
 function PixPayment() {
   const navigate = useNavigate();
+  const reduce = useReducedMotion();
 
-  // --- Estados para o Pagamento ---
+  // Estados do pagamento
   const [coupon, setCoupon] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
   const [couponMessage, setCouponMessage] = useState('');
   const [isCouponValid, setIsCouponValid] = useState(null);
-  const [quantity, setQuantity] = useState(1);
+  const [discountPercent, setDiscountPercent] = useState(0);
+  const [isCheckingCoupon, setIsCheckingCoupon] = useState(false);
+
+  const [quantity] = useState(1);
   const [totalPrice, setTotalPrice] = useState(0);
+  const [isPriceLoading, setIsPriceLoading] = useState(true);
   const [cpf, setCpf] = useState('');
   const [paymentMessage, setPaymentMessage] = useState('');
   const [isPaymentError, setIsPaymentError] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // --- Estados para o Histórico de PIX ---
+  // Estados do histórico de PIX
   const [pixHistory, setPixHistory] = useState([]);
   const [historyLoading, setHistoryLoading] = useState(true);
   const [historyError, setHistoryError] = useState('');
 
-  //
-  const handleCardClick = () => {
-    navigate('/payment/credit-card');
-  };
-  // useEffect para buscar o preço total
+  // Busca o preço total
   useEffect(() => {
     const fetchTotalPrice = async () => {
       try {
-        const response = await api.post('/getPrice', { cupom: appliedCoupon, quantidade: quantity });
+        setIsPriceLoading(true);
+        const response = await api.post('/getPrice', {
+          cupom: appliedCoupon,
+          quantidade: quantity,
+        });
         setTotalPrice(response.data.valor);
       } catch (error) {
         console.error('Erro ao calcular o preço total:', error);
         setTotalPrice(0);
+      } finally {
+        setIsPriceLoading(false);
       }
     };
     fetchTotalPrice();
   }, [appliedCoupon, quantity]);
 
-  // useEffect para buscar o histórico de PIX
+  // Busca o histórico de PIX
   useEffect(() => {
     const fetchHistory = async () => {
       try {
         setHistoryLoading(true);
         const response = await api.post('/GetOpenPix');
-        const sortedData = response.data.sort((a, b) => {
-          if (a.status === 'pendente' && b.status !== 'pendente') return -1;
-          if (a.status !== 'pendente' && b.status === 'pendente') return 1;
+        const list = Array.isArray(response.data) ? response.data : [];
+        const sortedData = [...list].sort((a, b) => {
+          const aPend = String(a.status || '').toLowerCase() === 'pendente';
+          const bPend = String(b.status || '').toLowerCase() === 'pendente';
+          if (aPend && !bPend) return -1;
+          if (!aPend && bPend) return 1;
           return b.pixID - a.pixID;
         });
         setPixHistory(sortedData);
@@ -65,20 +113,31 @@ function PixPayment() {
     fetchHistory();
   }, []);
 
-  // Lógica para validar o cupom
+  // Validar cupom
   const handleApplyCoupon = async () => {
+    const trimmed = coupon.trim();
+    if (!trimmed) return;
+
+    setIsCheckingCoupon(true);
+    setCouponMessage('');
     try {
-      const response = await api.post('/verifyCupom', { cupom: coupon });
+      const response = await api.post('/verifyCupom', { cupom: trimmed });
       if (response.status === 200) {
         setIsCouponValid(true);
+        setDiscountPercent(Number(response.data.desconto) || 0);
         setCouponMessage(`Cupom aplicado: ${response.data.desconto}% OFF`);
-        setAppliedCoupon(coupon);
+        setAppliedCoupon(trimmed);
       }
     } catch (error) {
       setIsCouponValid(false);
+      setDiscountPercent(0);
       setCoupon('');
-      setCouponMessage(error.response?.data?.message || 'Cupom esgotado ou inexistente');
-      setTimeout(() => setCouponMessage(''), 5000);
+      setCouponMessage(
+        error.response?.data?.message || 'Cupom esgotado ou inexistente.'
+      );
+      setTimeout(() => setCouponMessage(''), 6000);
+    } finally {
+      setIsCheckingCoupon(false);
     }
   };
 
@@ -86,42 +145,48 @@ function PixPayment() {
     setCoupon('');
     setCouponMessage('');
     setIsCouponValid(null);
+    setDiscountPercent(0);
     setAppliedCoupon('');
   };
 
-  const handleIncreaseQuantity = () => setQuantity((prev) => (prev < 10 ? prev + 1 : 10));
-  const handleDecreaseQuantity = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
-  
-  // =================================================================
-  // == LÓGICA DE SUBMIT CORRIGIDA E COMPLETA ==
-  // =================================================================
   const handleSubmit = async (e) => {
     e.preventDefault();
-  
-    setIsSubmitting(true);
     setPaymentMessage('');
-  
+    setIsPaymentError(false);
+
+    if (cpf.length < 11) {
+      setPaymentMessage('Informe um CPF válido com 11 dígitos.');
+      setIsPaymentError(true);
+      return;
+    }
+
+    setIsSubmitting(true);
+
     try {
       const response = await api.post('/PixPaymentController', {
         coupon: appliedCoupon,
-        quantity: quantity,
-        totalPrice: totalPrice,
-        cpf: cpf,
+        quantity,
+        totalPrice,
+        cpf,
       });
 
       if (response.status === 200) {
-        setPaymentMessage(response.data.message || 'Pix gerado com sucesso!');
+        setPaymentMessage(
+          response.data.message ||
+            'PIX gerado com sucesso! Abrindo QR Code...'
+        );
         setIsPaymentError(false);
-        console.log(response.data.id);
         setTimeout(() => {
-          navigate('/payment/pix/pixCodePayment/'+ response.data.id);
-        }, 3000);
+          navigate('/payment/pix/pixCodePayment/' + response.data.id);
+        }, 1600);
       }
     } catch (error) {
       if (error.response) {
-        setPaymentMessage(error.response.data.message);
+        setPaymentMessage(
+          error.response.data?.message || 'Não foi possível gerar o PIX.'
+        );
       } else {
-        setPaymentMessage("Não foi possível conectar ao servidor");
+        setPaymentMessage('Não foi possível conectar ao servidor.');
       }
       setIsPaymentError(true);
     } finally {
@@ -134,98 +199,190 @@ function PixPayment() {
   };
 
   return (
-    <div className="Page">
-      <button className="btn-home" onClick={() => navigate('/home')}>Home</button>
-      <br /><br />
-      <CreditCardButton onClick={handleCardClick} />
-      <br /><br />
-      <h1 className="title">Pagamento PIX</h1>
+    <PaymentShell
+      activeMethod="pix"
+      title="Acesso"
+      accentWord="Premium"
+      subtitle="Escolha a forma de pagamento para finalizar sua compra."
+    >
+      <div className="ubp__grid">
+        {/* Coluna principal: Gerar PIX (clean com foco no símbolo PIX) */}
+        <motion.section
+          className="ubp__card ubp-pix-card"
+          initial={reduce ? false : { opacity: 0, y: 18 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease }}
+        >
+          <div className="ubp-pix-center">
+            <motion.div
+              className="ubp-pix-emblem"
+              initial={reduce ? false : { scale: 0.88, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              transition={{ duration: 0.5, ease }}
+              aria-hidden
+            >
+              <span className="ubp-pix-emblem__ring" />
+              <div className="ubp-pix-emblem__core">
+                <PixMarkIcon size={44} />
+              </div>
+            </motion.div>
 
-      <div className="content-container">
-        <div className="card-container">
-          <div className="card-preview">
-            <img src="/pixIcon.svg" className="credit-card-image" alt="PIX Icon" />
+            <h2 className="ubp-pix-center__title">Pague com PIX</h2>
+            <p className="ubp-pix-center__sub">
+              QR Code e Copia e Cola gerados na hora.
+            </p>
           </div>
-          <form id="formCard" onSubmit={handleSubmit} className="payment-form">
-            <input
-              type="text"
-              className="form-control"
-              name="cpf"
-              id="cpf"
-              value={cpf}
-              onChange={(e) => setCpf(e.target.value)}
-              maxLength="11"
-              placeholder="CPF (somente números)"
-              required
-            />
-            
+
+          <form
+            id="formCard"
+            onSubmit={handleSubmit}
+            className="ubp__form"
+            noValidate
+          >
+            <div className="ubp__field">
+              <label htmlFor="cpf">CPF</label>
+              <div className="ubp__input ubp__input--mono">
+                <FiHash aria-hidden />
+                <input
+                  type="text"
+                  name="cpf"
+                  id="cpf"
+                  inputMode="numeric"
+                  value={maskCPF(cpf)}
+                  onChange={(e) =>
+                    setCpf(e.target.value.replace(/\D/g, '').slice(0, 11))
+                  }
+                  placeholder="000.000.000-00"
+                  required
+                />
+              </div>
+            </div>
+
+            <AnimatePresence mode="wait">
+              {paymentMessage && (
+                <motion.div
+                  key={isPaymentError ? 'pix-err' : 'pix-ok'}
+                  className={`ubp__alert ${
+                    isPaymentError ? 'ubp__alert--error' : 'ubp__alert--success'
+                  }`}
+                  initial={reduce ? false : { opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.25 }}
+                  role={isPaymentError ? 'alert' : 'status'}
+                >
+                  {isPaymentError ? (
+                    <FiAlertCircle aria-hidden />
+                  ) : (
+                    <FiCheckCircle aria-hidden />
+                  )}
+                  <span>{paymentMessage}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <button
               type="submit"
-              className={isSubmitting ? "btn-pay disabled" : "btn-pay"}
+              className="ubp-btn ubp-btn--pix ubp-btn--full"
               disabled={isSubmitting}
             >
-              {isSubmitting ? 'Gerando...' : 'Gerar Pix'}
+              {isSubmitting ? (
+                <>
+                  <span className="ubp__spinner" aria-hidden />
+                  Gerando PIX...
+                </>
+              ) : (
+                <>
+                  <PixMarkIcon size={17} />
+                  Gerar PIX
+                  <FiArrowRight aria-hidden />
+                </>
+              )}
             </button>
-            {paymentMessage && (
-              <p className="payment-message" style={{ color: isPaymentError ? 'red' : 'green', marginTop: '10px' }}>
-                {paymentMessage}
-              </p>
-            )}
           </form>
-        </div>
-        
-        <div className="cupom-container">
-          <h2>Cupons de desconto</h2>
-          <input
-            type="text"
-            className="form-control"
-            name="coupon"
-            id="coupon"
-            value={coupon}
-            onChange={(e) => setCoupon(e.target.value)}
-            placeholder="Digite seu cupom"
-            disabled={isCouponValid === true}
-            style={{textAlign: 'center'}}
-          />
-          {isCouponValid !== true ? (
-            <button type="button" className="btn-aplicarCupom" onClick={handleApplyCoupon}>Aplicar</button>
-          ) : (
-             <button type="button" className="btn-aplicarCupom" onClick={handleClearCoupon} style={{backgroundColor: '#6c757d'}}>Remover Cupom</button>
-          )}
-          {couponMessage && (
-            <p className={isCouponValid ? "coupon-success" : "coupon-error"} style={{ color: isCouponValid ? 'green' : 'red', textAlign: 'center', minHeight: '20px' }}>
-              {couponMessage}
-            </p>
-          )}
-          <br />
-          <br></br>
+        </motion.section>
 
-          <BotaoPremium></BotaoPremium>
-
-          <br />
-          <span className='TotalCash'>Valor total: R$ {totalPrice.toFixed(2)}</span>
-        </div>
+        {/* Coluna lateral: Resumo & Cupom */}
+        <OrderSummaryCard
+          coupon={coupon}
+          setCoupon={setCoupon}
+          appliedCoupon={appliedCoupon}
+          couponMessage={couponMessage}
+          isCouponValid={isCouponValid}
+          discountPercent={discountPercent}
+          isCheckingCoupon={isCheckingCoupon}
+          onApplyCoupon={handleApplyCoupon}
+          onClearCoupon={handleClearCoupon}
+          totalPrice={totalPrice}
+          isPriceLoading={isPriceLoading}
+        />
       </div>
 
-      <div className="history-section">
-        <h2 className="history-title">Seu Histórico</h2>
-        <div className="pix-list">
-          {historyLoading ? (<p>Carregando histórico...</p>) : 
-           historyError ? (<p className="history-error">{historyError}</p>) : 
-           pixHistory.length > 0 ? (
-            pixHistory.map((pix) => (
-              <div key={pix.pixID} className={`pix-item status-${pix.status.toLowerCase()}`} onClick={() => handlePixClick(pix.pixID)}>
-                <div className="pix-info">
-                  <span className="pix-valor">R$ {Number(pix.valor).toFixed(2)}</span>
-                  <span className="pix-id">ID: {pix.pixID}</span>
-                </div>
-                <span className="pix-status-badge">{pix.status}</span>
-              </div>
-            ))
-          ) : (<p>Nenhum PIX encontrado.</p>)}
+      {/* Histórico de PIX */}
+      <section className="ubp-history" aria-labelledby="pix-history-title">
+        <div className="ubp-history__head">
+          <div className="ubp-history__title-wrap">
+            <span className="ubp-history__dot" aria-hidden />
+            <h2 id="pix-history-title" className="ubp-history__title">
+              Seu histórico de PIX
+            </h2>
+            {!historyLoading && !historyError && (
+              <span className="ubp-history__count">{pixHistory.length}</span>
+            )}
+          </div>
         </div>
-      </div>
-    </div>
+
+        {historyLoading ? (
+          <div className="ubp-history__list" aria-hidden>
+            {[0, 1, 2].map((i) => (
+              <span key={i} className="ubp-skel ubp-skel--item" />
+            ))}
+          </div>
+        ) : historyError ? (
+          <div className="ubp__alert ubp__alert--error" role="alert">
+            <FiAlertCircle aria-hidden />
+            <span>{historyError}</span>
+          </div>
+        ) : pixHistory.length > 0 ? (
+          <div className="ubp-history__list">
+            {pixHistory.map((pix, index) => {
+              const statusMeta = getStatusMeta(pix.status);
+              return (
+                <motion.button
+                  type="button"
+                  key={pix.pixID}
+                  className={`ubp-pix-item ubp-pix-item--${statusMeta.key}`}
+                  onClick={() => handlePixClick(pix.pixID)}
+                  initial={reduce ? false : { opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4, ease, delay: index * 0.04 }}
+                >
+                  <div className="ubp-pix-item__left">
+                    <span className="ubp-pix-item__val">
+                      R$ {formatBRL(pix.valor)}
+                    </span>
+                    <span className="ubp-pix-item__id">Pedido #{pix.pixID}</span>
+                  </div>
+
+                  <div className="ubp-pix-item__right">
+                    <span className="ubp-status">
+                      {statusMeta.icon}
+                      {statusMeta.label}
+                    </span>
+                    <FiArrowRight className="ubp-pix-item__go" aria-hidden />
+                  </div>
+                </motion.button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="ubp-history__empty">
+            <FiInbox aria-hidden />
+            <span>Você ainda não gerou nenhum pagamento via PIX.</span>
+          </div>
+        )}
+      </section>
+    </PaymentShell>
   );
 }
 

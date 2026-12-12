@@ -83,7 +83,7 @@ const HeaderBar = () => {
   }, [navigate]);
 
   const handleRedirect = useCallback(() => {
-    navigate('/payment/credit-card');
+    navigate('/payment/pix');
   }, [navigate]);
 
   const handleRedirectDonwload = useCallback(() => {

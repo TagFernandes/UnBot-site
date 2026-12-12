@@ -1,61 +1,111 @@
-// src/components/AlreadyPremiumPage.jsx
-import React from 'react';
 import { Link } from 'react-router-dom';
-import styles from './AlreadyPremiumPage.module.css'; // Correto
+import { motion, useReducedMotion } from 'framer-motion';
+import Cookies from 'js-cookie';
+import {
+  FiArrowRight,
+  FiAward,
+  FiCheck,
+  FiDownload,
+  FiZap,
+} from 'react-icons/fi';
+import styles from './AlreadyPremiumPage.module.css';
 
-// Ícone de exemplo
-// Como PremiumIcon é definido no mesmo arquivo, ele pode usar o objeto 'styles' diretamente.
-const PremiumIcon = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    fill="currentColor"
-    className={styles.premiumIcon} // ALTERADO AQUI
-    width="80"
-    height="80"
-  >
-    {/* O conteúdo do SVG permanece o mesmo, mas veja a nota sobre estilos de SVG abaixo */}
-    <path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm4.293-9.293l-5.586 5.586-2.707-2.707a1 1 0 00-1.414 1.414l3.414 3.414a1 1 0 001.414 0l6.293-6.293a1 1 0 00-1.414-1.414zM12 6a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" />
-    <path d="M12 7.5a.5.5 0 01.5.5v1a.5.5 0 01-1 0v-1a.5.5 0 01.5-.5zM12 11c-1.654 0-3 1.346-3 3s1.346 3 3 3 3-1.346 3-3-1.346-3-3-3zm0 4c-.551 0-1-.449-1-1s.449-1 1-1 1 .449 1 1-.449 1-1 1z" fill="gold" />
-    <path d="M9.5 14c0 .827.673 1.5 1.5 1.5h2c.827 0 1.5-.673 1.5-1.5v-1h-5v1zm.5-3h4a.5.5 0 00.5-.5v-1a.5.5 0 00-.5-.5h-4a.5.5 0 00-.5.5v1a.5.5 0 00.5.5zM12 4a2 2 0 100 4 2 2 0 000-4zM8 17a1 1 0 001 1h6a1 1 0 100-2H9a1 1 0 00-1 1z" fill="#ffc107" />
-     <path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 18a8 8 0 110-16 8 8 0 010 16zm-1-13h2v6h-2zm0 7h2v2h-2z" fill="rgba(0,0,0,0.1)" />
-    <path fillRule="evenodd" d="M12 1.5C6.201 1.5 1.5 6.201 1.5 12S6.201 22.5 12 22.5 22.5 17.799 22.5 12 17.799 1.5 12 1.5zM0 12C0 5.373 5.373 0 12 0s12 5.373 12 12-5.373 12-12 12S0 18.627 0 12zm12.688 5.312l-5.25-5.25a.75.75 0 011.062-1.062l4.719 4.72 7.938-7.938a.75.75 0 111.062 1.062l-8.5 8.5a.75.75 0 01-1.062 0z" clipRule="evenodd" fill="url(#goldGradient)" />
-    <defs>
-        <linearGradient id="goldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-        {/* Para CSS Modules, style em JSX deve ser um objeto.
-            No entanto, <stop> atributos são mais diretos e não precisam de 'style' aqui.
-            Usar stopColor e stopOpacity diretamente é mais limpo.
-        */}
-        <stop offset="0%" stopColor="var(--premium-gold)" />
-        <stop offset="100%" stopColor="var(--premium-dark-gold)" />
-        </linearGradient>
-    </defs>
-  </svg>
-);
+const ease = [0.16, 1, 0.3, 1];
 
 const AlreadyPremiumPage = () => {
+  const reduce = useReducedMotion();
+  const matricula = Cookies.get('MatriculaSigaaBot') || 'Conta UnBot';
+
   return (
-    <div className={styles.premiumContainer}> {/* ALTERADO */}
-      <div className={styles.premiumCard}> {/* ALTERADO */}
-        <div className={styles.shineOverlay}></div> {/* ALTERADO */}
-        <PremiumIcon />
-        <h1 className={styles.premiumTitle}>Você já é Premium! ✨</h1> {/* ALTERADO */}
-        <p className={styles.premiumSubMessage}> {/* ALTERADO */}
-          Continue aproveitando sua experiência elevada!
-        </p>
-        <Link to="/home" className={styles.premiumButton}> {/* ALTERADO */}
-          Voltar ao home
-        </Link>
-      </div>
-      <div className={styles.backgroundShapes}> {/* ALTERADO */}
-        {/* Se as classes 'shape', 'shape1', etc. também estiverem no .module.css, altere-as */}
-        <div className={`${styles.shape} ${styles.shape1}`}></div> {/* Exemplo de múltiplas classes */}
-        <div className={`${styles.shape} ${styles.shape2}`}></div>
-        <div className={`${styles.shape} ${styles.shape3}`}></div>
-        <div className={`${styles.shape} ${styles.shape4}`}></div>
-        {/* Adicione styles.shape5 se existir */}
-      </div>
-    </div>
+    <>
+      <main className={styles.page}>
+        <div className={styles.bgGrid} aria-hidden />
+        <div className={styles.bgAura} aria-hidden />
+        <div className={styles.pulse} aria-hidden>
+          <span className={styles.ring} />
+          <span className={styles.ring} />
+          <span className={styles.ring} />
+        </div>
+
+        <motion.section
+          className={styles.card}
+          initial={reduce ? false : { opacity: 0, y: 20, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease }}
+        >
+          <motion.div
+            className={styles.emblem}
+            initial={reduce ? false : { scale: 0.8, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 0.45, delay: 0.08, ease }}
+            aria-hidden
+          >
+            <FiAward />
+            <span className={styles.emblemCheck}>
+              <FiCheck />
+            </span>
+          </motion.div>
+
+          <h1 className={styles.title}>
+            Você já é <em>Premium</em>.
+          </h1>
+
+          <p className={styles.subtitle}>
+            Seu acesso ilimitado está ativo — não é necessário realizar um novo
+            pagamento.
+          </p>
+
+          <motion.div
+            className={styles.pass}
+            initial={reduce ? false : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.14, ease }}
+          >
+            <span className={styles.passShine} aria-hidden />
+
+            <div className={styles.passTop}>
+              <span className={styles.passBrand}>
+                <img src="/favicon.svg" alt="" aria-hidden />
+                UnBot Pass
+              </span>
+              <span className={styles.passStatus}>
+                <span className={styles.passDot} aria-hidden />
+                Ativo
+              </span>
+            </div>
+
+            <div className={styles.passDivider} aria-hidden />
+
+            <div className={styles.passFoot}>
+              <div className={styles.passMeta}>
+                <span className={styles.passLabel}>Conta</span>
+                <span className={styles.passValue}>{matricula}</span>
+              </div>
+              <span className={styles.passTag}>
+                <FiZap aria-hidden />
+                Bots ilimitados
+              </span>
+            </div>
+          </motion.div>
+
+          <div className={styles.actions}>
+            <Link to="/home" className={styles.btnPrimary}>
+              Ir para o painel
+              <FiArrowRight aria-hidden />
+            </Link>
+            <Link
+              to="/download"
+              state={{ from: '/home' }}
+              className={styles.btnGhost}
+            >
+              <FiDownload aria-hidden />
+              Baixar app
+            </Link>
+          </div>
+        </motion.section>
+      </main>
+      <style>{`body { background: #f5f5f7; }`}</style>
+    </>
   );
 };
 

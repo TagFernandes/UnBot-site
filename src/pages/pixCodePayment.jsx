@@ -1,28 +1,85 @@
-import React, { useEffect, useState, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import api from "../api/api";
+import { useEffect, useState, useRef, useCallback } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  FiAlertCircle,
+  FiAlertTriangle,
+  FiArrowRight,
+  FiCheck,
+  FiCheckCircle,
+  FiClock,
+  FiCopy,
+  FiRefreshCw,
+} from 'react-icons/fi';
+import api from '../api/api';
+import { PaymentShell, PixMarkIcon } from '../components/PaymentLayout';
+import { formatBRL } from '../utils/paymentFormat';
+
+const ease = [0.16, 1, 0.3, 1];
+
+function parseDateSafe(dateStr) {
+  if (!dateStr) return null;
+  const isoCandidate = String(dateStr).includes('T')
+    ? String(dateStr)
+    : String(dateStr).replace(' ', 'T');
+  const parsed = new Date(isoCandidate);
+  if (!Number.isNaN(parsed.getTime())) return parsed;
+  const fallback = new Date(dateStr);
+  return Number.isNaN(fallback.getTime()) ? null : fallback;
+}
+
+function formatDateBR(dateStr) {
+  if (!dateStr) return '—';
+  const parts = String(dateStr).split(/[ T]/);
+  if (parts.length >= 2 && parts[0].includes('-')) {
+    const [year, month, day] = parts[0].split('-');
+    const time = parts[1].slice(0, 8);
+    return `${day}/${month}/${year} ${time}`;
+  }
+  const d = parseDateSafe(dateStr);
+  return d ? d.toLocaleString('pt-BR') : dateStr;
+}
+
+function formatRemaining(ms) {
+  if (ms <= 0) return '00:00';
+  const totalSec = Math.floor(ms / 1000);
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
+  const secs = totalSec % 60;
+  const mm = String(mins).padStart(2, '0');
+  const ss = String(secs).padStart(2, '0');
+  if (hours > 0) {
+    return `${String(hours).padStart(2, '0')}:${mm}:${ss}`;
+  }
+  return `${mm}:${ss}`;
+}
 
 const PixCodePayment = () => {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const reduce = useReducedMotion();
+
   const [pixData, setPixData] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const navigate = useNavigate();
+  const [error, setError] = useState('');
+  const [copied, setCopied] = useState(false);
+  const [remainingMs, setRemainingMs] = useState(null);
+  const [isCheckingNow, setIsCheckingNow] = useState(false);
+  const [checkHint, setCheckHint] = useState('');
 
-  // Ref para guardar o ID do intervalo e poder limpá-lo depois
   const intervalRef = useRef(null);
 
-  // Efeito 1: Busca os dados visuais do PIX (QR Code, valor) UMA VEZ.
+  // Busca os dados iniciais do PIX (QR Code, valor, validade)
   useEffect(() => {
     const fetchInitialPixData = async () => {
       try {
-        const response = await api.post("/PixGetData", { id });
+        setLoading(true);
+        setError('');
+        const response = await api.post('/PixGetData', { id });
         setPixData(response.data);
       } catch (err) {
-        // Se a primeira busca já falhar, o seu interceptor de rotas
-        // provavelmente já fará o redirecionamento.
-        setError("Não foi possível carregar os dados do PIX.");
-        console.error("Erro na busca inicial:", err);
+        setError('Não foi possível carregar os dados do PIX.');
+        console.error('Erro na busca inicial:', err);
       } finally {
         setLoading(false);
       }
@@ -31,219 +88,402 @@ const PixCodePayment = () => {
     fetchInitialPixData();
   }, [id]);
 
-  // Efeito 2: Inicia a VERIFICAÇÃO SILENCIOSA em segundo plano.
-  useEffect(() => {
-    const verifyPaymentStatus = async () => {
-      console.log("Verificando status do pagamento...", new Date().toLocaleTimeString());
+  // Verificação silenciosa de confirmação de pagamento
+  const verifyPaymentStatus = useCallback(
+    async (manual = false) => {
+      if (manual) {
+        setIsCheckingNow(true);
+        setCheckHint('');
+      }
       try {
-        // Chama o endpoint de verificação. Não nos importamos com o resultado
-        // se ele for bem-sucedido, apenas se ele falhar com 401.
-        await api.post("/verifyPremium", { id });
-        // Se chegou aqui, o PIX ainda está pendente. Não fazemos nada.
-
+        await api.post('/verifyPremium', { id });
+        if (manual) {
+          setCheckHint(
+            'Ainda aguardando a confirmação do banco. Assim que aprovado, esta tela atualiza sozinha.'
+          );
+        }
       } catch (err) {
-        // VERIFICA SE O ERRO É O 401 ESPERADO
         if (err.response && err.response.status === 401) {
-          console.log("Pagamento confirmado (401)! Recarregando página para redirecionamento...");
-
-          // 1. Para o intervalo para não continuar verificando
           if (intervalRef.current) {
             clearInterval(intervalRef.current);
           }
-
-          // 2. ACIONA O RECARREGAMENTO COMPLETO
-          // Isso fará com que sua <ProtectedRoute> seja reavaliada.
           window.location.reload();
-
         } else {
-          // Para qualquer outro erro, paramos para não sobrecarregar
-          console.error("Erro inesperado durante a verificação:", err);
-          if (intervalRef.current) {
+          console.error('Erro inesperado durante a verificação:', err);
+          if (!manual && intervalRef.current) {
             clearInterval(intervalRef.current);
+          }
+          if (manual) {
+            setCheckHint('Não foi possível verificar agora. Tente novamente em instantes.');
           }
         }
+      } finally {
+        if (manual) {
+          setIsCheckingNow(false);
+        }
       }
-    };
+    },
+    [id]
+  );
 
-    // Inicia o intervalo que chama a função de verificação a cada 30 segundos
-    intervalRef.current = setInterval(verifyPaymentStatus, 30000);
-
-    // FUNÇÃO DE LIMPEZA: Essencial para parar o intervalo se o usuário
-    // navegar para outra página manualmente.
+  useEffect(() => {
+    intervalRef.current = setInterval(() => verifyPaymentStatus(false), 30000);
     return () => {
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
       }
     };
-  }, [id]); // Dependência em 'id' para reiniciar o timer se o id mudar.
+  }, [verifyPaymentStatus]);
 
-  // --- O resto do seu componente JSX permanece o mesmo ---
+  // Cronômetro regressivo de validade
+  useEffect(() => {
+    if (!pixData || pixData.status === 'integrado') {
+      setRemainingMs(null);
+      return undefined;
+    }
 
-  const formatDateBR = (dateStr) => {
-    if (!dateStr) return "";
-    const [date, time] = dateStr.split(" ");
-    const [year, month, day] = date.split("-");
-    return `${day}/${month}/${year} ${time}`;
+    const exp = parseDateSafe(pixData.expDate);
+    if (!exp) {
+      setRemainingMs(null);
+      return undefined;
+    }
+
+    const update = () => {
+      const diff = exp.getTime() - Date.now();
+      setRemainingMs(diff > 0 ? diff : 0);
+    };
+
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [pixData]);
+
+  const handleCopyCode = async () => {
+    if (!pixData?.pixCode) return;
+    try {
+      await navigator.clipboard.writeText(pixData.pixCode);
+      setCopied(true);
+    } catch {
+      const el = document.createElement('textarea');
+      el.value = pixData.pixCode;
+      el.setAttribute('readonly', '');
+      el.style.position = 'absolute';
+      el.style.left = '-9999px';
+      document.body.appendChild(el);
+      el.select();
+      document.execCommand('copy');
+      document.body.removeChild(el);
+      setCopied(true);
+    }
+    setTimeout(() => setCopied(false), 2400);
   };
 
-  if (loading) return <div style={styles.centered}><p style={styles.loading}>🔄 Carregando...</p></div>;
-  if (error) return <div style={styles.centered}><p style={styles.error}>{error}</p></div>;
-  if (!pixData) return <div style={styles.centered}><p>Nenhum dado encontrado.</p></div>;
+  if (loading) {
+    return (
+      <PaymentShell
+        narrow
+        showTabs={false}
+        backTo="/payment/pix"
+        backLabel="Voltar para PIX"
+      >
+        <div className="ubp-qr-card" aria-busy="true">
+          <div className="ubp-qr-banner">
+            <span className="ubp-skel" style={{ width: 200, height: 18 }} />
+            <span className="ubp-skel" style={{ width: 110, height: 28, borderRadius: 100 }} />
+          </div>
+          <div className="ubp-qr-body">
+            <div className="ubp-qr-stage">
+              <span className="ubp-skel" style={{ width: 256, height: 256, borderRadius: 20 }} />
+              <span className="ubp-skel" style={{ width: 256, height: 68, borderRadius: 14 }} />
+            </div>
+            <div className="ubp-qr-info">
+              <span className="ubp-skel" style={{ width: '65%', height: 28 }} />
+              <span className="ubp-skel" style={{ width: '90%', height: 16 }} />
+              <span className="ubp-skel" style={{ width: '100%', height: 46, borderRadius: 12 }} />
+              <span className="ubp-skel" style={{ width: '100%', height: 110, borderRadius: 12 }} />
+            </div>
+          </div>
+        </div>
+      </PaymentShell>
+    );
+  }
 
-  const isExpired = pixData.status !== 'integrado' ? new Date(pixData.expDate) < new Date() : false;
+  if (error || !pixData) {
+    return (
+      <PaymentShell
+        narrow
+        showTabs={false}
+        backTo="/payment/pix"
+        backLabel="Voltar para PIX"
+      >
+        <motion.div
+          className="ubp__card"
+          style={{ marginTop: 16, textAlign: 'center' }}
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease }}
+        >
+          <div className="ubp__alert ubp__alert--error" style={{ justifyContent: 'center' }}>
+            <FiAlertCircle aria-hidden />
+            <span>{error || 'Nenhum dado encontrado para este PIX.'}</span>
+          </div>
+          <div style={{ marginTop: 20, display: 'flex', justifyContent: 'center', gap: 10, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="ubp-btn ubp-btn--solid"
+              onClick={() => navigate('/payment/pix')}
+            >
+              Gerar novo PIX
+              <FiArrowRight aria-hidden />
+            </button>
+            <button
+              type="button"
+              className="ubp-btn ubp-btn--ghost"
+              onClick={() => navigate('/home')}
+            >
+              Ir ao painel
+            </button>
+          </div>
+        </motion.div>
+      </PaymentShell>
+    );
+  }
+
+  const isPaid = String(pixData.status || '').toLowerCase() === 'integrado';
+  const expDateObj = parseDateSafe(pixData.expDate);
+  const isExpired =
+    !isPaid &&
+    (remainingMs === 0 || (expDateObj ? expDateObj.getTime() < Date.now() : false));
+
+  const statusLabel = isPaid
+    ? 'Pago'
+    : isExpired
+    ? 'Expirado'
+    : pixData.status || 'Pendente';
+
+  const statusColor = isPaid
+    ? 'var(--st-success)'
+    : isExpired
+    ? 'var(--st-error)'
+    : 'var(--st-warn)';
 
   return (
-    <div style={styles.container}>
-        <button 
-            className="btn-home" 
-            onClick={() => navigate('/home')}
-            >
-                Home
-        </button>
-      <h1 style={styles.title}>Pagamento via Pix</h1>
-
-      <div style={styles.qrSection}>
-        <img
-          src={`data:image/png;base64,${pixData.pixQrCode}`}
-          alt="QR Code Pix"
-          style={styles.qrImage}
-        />
-        <div style={styles.amountBox}>
-          <span style={styles.amountLabel}>Total a pagar</span>
-          <span style={styles.amountValue}>R$ {pixData.total.toFixed(2)}</span>
+    <PaymentShell
+      narrow
+      showTabs={false}
+      backTo="/payment/pix"
+      backLabel="Voltar para pagamentos PIX"
+    >
+      <motion.section
+        className="ubp-qr-card"
+        initial={reduce ? false : { opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.48, ease }}
+      >
+        {/* Banner superior de status */}
+        <div
+          className={`ubp-qr-banner${
+            isPaid
+              ? ' ubp-qr-banner--paid'
+              : isExpired
+              ? ' ubp-qr-banner--expired'
+              : ''
+          }`}
+        >
+          {isPaid ? (
+            <div className="ubp-qr-live" style={{ color: 'var(--st-success)' }}>
+              <FiCheckCircle aria-hidden />
+              <span>Pagamento confirmado! Seu acesso Premium está liberado.</span>
+            </div>
+          ) : isExpired ? (
+            <div className="ubp-qr-live" style={{ color: 'var(--st-error)' }}>
+              <FiAlertTriangle aria-hidden />
+              <span>Este código PIX expirou</span>
+            </div>
+          ) : (
+            <>
+              <div className="ubp-qr-live">
+                <span className="ubp-pulse-dot" aria-hidden />
+                <span>Aguardando pagamento • Verificando automaticamente</span>
+              </div>
+              {remainingMs !== null && (
+                <span className="ubp-timer" aria-label="Tempo restante">
+                  <FiClock aria-hidden />
+                  Expira em {formatRemaining(remainingMs)}
+                </span>
+              )}
+            </>
+          )}
         </div>
-      </div>
 
-      <div style={styles.inputGroup}>
-        <label style={styles.label}>Código Pix (copie e cole):</label>
-        <textarea
-          readOnly
-          value={pixData.pixCode}
-          rows={4}
-          style={styles.textarea}
-          onClick={(e) => e.target.select()}
-        />
-      </div>
+        {/* Corpo com QR Code + Copia e Cola + Detalhes */}
+        <div className="ubp-qr-body">
+          <div className="ubp-qr-stage">
+            <div className={`ubp-qr-frame${isExpired ? ' is-expired' : ''}`}>
+              <img
+                src={`data:image/png;base64,${pixData.pixQrCode}`}
+                alt="QR Code PIX"
+              />
+              {!isPaid && !isExpired && (
+                <span className="ubp-qr-scanline" aria-hidden />
+              )}
+              {isExpired && (
+                <div className="ubp-qr-expired-overlay">
+                  <FiAlertTriangle aria-hidden />
+                  <span>Expirado</span>
+                </div>
+              )}
+            </div>
 
-      <div style={styles.details}>
-        <p><strong>Status:</strong> <span style={{ color: pixData.status === 'integrado' ? "#2a9d8f" : (isExpired ? "#e63946" : "#333") }}>
-            {pixData.status === "integrado" ? "Pago" : (isExpired ? "Expirado" : pixData.status)}
-          </span>
-        </p>
-        <p><strong>Data de criação:</strong> {formatDateBR(pixData.creationDate)}</p>
-        <p><strong>Validade:</strong> {formatDateBR(pixData.expDate)}</p>
-      </div>
+            <div className="ubp-qr-amount">
+              <span>Total a pagar</span>
+              <strong>R$ {formatBRL(pixData.total)}</strong>
+            </div>
+          </div>
 
-      {isExpired && pixData.status !== 'integrado' && (
-        <div style={styles.expiredBox}>
-          ⚠️ O código Pix expirou. Gere um novo para continuar.
+          <div className="ubp-qr-info">
+            <h1>
+              Pagamento via <em>PIX</em>.
+            </h1>
+            <p>
+              {isPaid
+                ? 'Tudo certo! Você já pode aproveitar bots ilimitados no painel do UnBot.'
+                : isExpired
+                ? 'O prazo deste QR Code encerrou. Gere um novo código PIX para finalizar sua compra.'
+                : 'Aponte a câmera do app do seu banco para o QR Code ou use o botão abaixo para copiar o código.'}
+            </p>
+
+            {!isPaid && !isExpired && (
+              <div className="ubp-copy-box">
+                <label htmlFor="pixCodeField">PIX Copia e Cola</label>
+                <div className="ubp-copy-field">
+                  <input
+                    id="pixCodeField"
+                    type="text"
+                    readOnly
+                    value={pixData.pixCode || ''}
+                    className="ubp-copy-input"
+                    onClick={(e) => e.target.select()}
+                  />
+                  <button
+                    type="button"
+                    className={`ubp-btn ubp-btn--sm ${
+                      copied ? 'ubp-btn--pix' : 'ubp-btn--solid'
+                    }`}
+                    onClick={handleCopyCode}
+                  >
+                    {copied ? (
+                      <>
+                        <FiCheck aria-hidden />
+                        Copiado!
+                      </>
+                    ) : (
+                      <>
+                        <FiCopy aria-hidden />
+                        Copiar código
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            <dl className="ubp-details">
+              <div className="ubp-details__row">
+                <dt>Status</dt>
+                <dd>
+                  <span
+                    className="ubp-status"
+                    style={{ '--c': statusColor }}
+                  >
+                    {statusLabel}
+                  </span>
+                </dd>
+              </div>
+              <div className="ubp-details__row">
+                <dt>Pedido</dt>
+                <dd className="ubp-details__mono">#{id}</dd>
+              </div>
+              <div className="ubp-details__row">
+                <dt>Criado em</dt>
+                <dd className="ubp-details__mono">
+                  {formatDateBR(pixData.creationDate)}
+                </dd>
+              </div>
+              <div className="ubp-details__row">
+                <dt>Validade</dt>
+                <dd className="ubp-details__mono">
+                  {formatDateBR(pixData.expDate)}
+                </dd>
+              </div>
+            </dl>
+
+            <AnimatePresence mode="wait">
+              {checkHint && (
+                <motion.div
+                  key="check-hint"
+                  className="ubp__alert ubp__alert--warn"
+                  initial={reduce ? false : { opacity: 0, y: -4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.2 }}
+                  role="status"
+                >
+                  <FiClock aria-hidden />
+                  <span>{checkHint}</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            <div className="ubp-qr-actions">
+              {isPaid ? (
+                <button
+                  type="button"
+                  className="ubp-btn ubp-btn--solid ubp-btn--full"
+                  onClick={() => navigate('/home')}
+                >
+                  Ir para o painel
+                  <FiArrowRight aria-hidden />
+                </button>
+              ) : isExpired ? (
+                <button
+                  type="button"
+                  className="ubp-btn ubp-btn--pix ubp-btn--full"
+                  onClick={() => navigate('/payment/pix')}
+                >
+                  <PixMarkIcon size={17} />
+                  Gerar novo PIX
+                  <FiArrowRight aria-hidden />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="ubp-btn ubp-btn--ghost ubp-btn--full"
+                  onClick={() => verifyPaymentStatus(true)}
+                  disabled={isCheckingNow}
+                >
+                  {isCheckingNow ? (
+                    <>
+                      <span
+                        className="ubp__spinner ubp__spinner--dark"
+                        aria-hidden
+                      />
+                      Verificando pagamento...
+                    </>
+                  ) : (
+                    <>
+                      <FiRefreshCw aria-hidden />
+                      Já paguei, verificar agora
+                    </>
+                  )}
+                </button>
+              )}
+            </div>
+          </div>
         </div>
-      )}
-    </div>
+      </motion.section>
+    </PaymentShell>
   );
-};
-
-const styles = {
-  container: {
-    padding: "2rem",
-    maxWidth: "650px",
-    margin: "2rem auto",
-    fontFamily: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
-    backgroundColor: "#fefefe",
-    borderRadius: "16px",
-    boxShadow: "0 5px 25px rgba(0,0,0,0.08)",
-    transition: "all 0.3s ease-in-out"
-  },
-  title: {
-    textAlign: "center",
-    fontSize: "2rem",
-    color: "#333",
-    marginBottom: "1.5rem"
-  },
-  qrSection: {
-    textAlign: "center",
-    marginBottom: "1.5rem",
-    position: "relative"
-  },
-  qrImage: {
-    width: 256,
-    height: 256,
-    borderRadius: "16px",
-    border: "2px solid #eee",
-    backgroundColor: "#fafafa"
-  },
-  amountBox: {
-    marginTop: "1rem",
-    backgroundColor: "#e0f7ec",
-    padding: "0.8rem 1.2rem",
-    borderRadius: "10px",
-    border: "1px solid #b7e4c7",
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",   // Centraliza horizontalmente
-    justifyContent: "center", // Centraliza verticalmente
-    height: "100px",        // Altura fixa para centralização vertical funcionar
-  },
-  amountLabel: {
-    fontSize: "0.9rem",
-    color: "#4caf50"
-  },
-  amountValue: {
-    display: "block",
-    fontSize: "1.6rem",
-    fontWeight: "bold",
-    color: "#1b5e20"
-  },
-  inputGroup: {
-    marginBottom: "1.5rem"
-  },
-  label: {
-    fontWeight: "bold",
-    marginBottom: "0.5rem",
-    display: "block",
-    color: "#444"
-  },
-  textarea: {
-    width: "100%",
-    padding: "12px",
-    fontSize: "1rem",
-    borderRadius: "8px",
-    border: "1px solid #ccc",
-    backgroundColor: "#f8f9fa",
-    resize: "none",
-    cursor: "pointer"
-  },
-  details: {
-    fontSize: "0.95rem",
-    color: "#333",
-    lineHeight: 1.6,
-    backgroundColor: "#f5f5f5",
-    padding: "1rem",
-    borderRadius: "10px",
-    border: "1px solid #ddd"
-  },
-  expiredBox: {
-    marginTop: "1.2rem",
-    padding: "1rem",
-    backgroundColor: "#ffeaea",
-    color: "#c62828",
-    borderRadius: "10px",
-    textAlign: "center",
-    fontWeight: "bold"
-  },
-  centered: {
-    textAlign: "center",
-    marginTop: "100px",
-    fontFamily: "sans-serif"
-  },
-  loading: {
-    fontSize: "1.2rem",
-    color: "#666"
-  },
-  error: {
-    fontSize: "1.2rem",
-    color: "#d32f2f"
-  }
 };
 
 export default PixCodePayment;

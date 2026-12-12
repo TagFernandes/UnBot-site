@@ -40,6 +40,7 @@ const STATUS = {
 
 function App() {
   const [botsDisponiveis, setBotsDisponiveis] = useState(0);
+  const [isPremium, setIsPremium] = useState(false);
   const [botDetails, setBotDetails] = useState([]);
   const [selectedBot, setSelectedBot] = useState(null); // Armazena o bot selecionado
   const [isModalOpen, setIsModalOpen] = useState(false); // Controla a exibição da modal
@@ -60,8 +61,16 @@ function App() {
     const fetchData = async () => {
       setIsLoading(true); // Inicia o carregamento
       try {
-        const response = await api.post("/mainView");
+        const [response, premiumStatus] = await Promise.all([
+          api.post("/mainView"),
+          api
+            .post("/verifyPremium")
+            .then(() => false)
+            .catch((err) => err.response?.status === 401),
+        ]);
         console.log("Resposta do servidor:", response.data);
+
+        setIsPremium(premiumStatus);
 
 
         setNenhumBot(true);
@@ -117,7 +126,6 @@ function App() {
   };
 
   const ease = [0.16, 1, 0.3, 1];
-  const isPremium = botsDisponiveis > 100;
   const showSkeleton = !isVisible || isLoading;
 
   const groups = [
@@ -191,7 +199,7 @@ function App() {
               </span>
               <button
                 className="ubl-btn ubl-btn--solid ubl-btn--lg"
-                onClick={() => navigate("/payment/credit-card")}
+                onClick={() => navigate("/payment/pix")}
               >
                 <FiShoppingCart />
                 Comprar bots
