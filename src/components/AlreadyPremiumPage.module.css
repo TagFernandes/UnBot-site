@@ -1,10 +1,9 @@
 /* src/components/AlreadyPremiumPage.module.css */
-/* Tela "Você já é Premium" — identidade UnBot (tema claro + passe premium) */
+/* Tela "Você já é Premium" — identidade UnBot (tema claro e minimalista) */
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap");
 
 .page {
-  position: relative;
   min-height: 100dvh;
   padding: 36px 20px;
   display: flex;
@@ -13,99 +12,18 @@
   background: #f5f5f7;
   color: #17151f;
   font-family: "Inter", -apple-system, sans-serif;
-  overflow: hidden;
   -webkit-font-smoothing: antialiased;
-}
-
-/* fundo sutil com grade + halo violeta */
-.bgGrid {
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background-image:
-    linear-gradient(rgba(23, 21, 31, 0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(23, 21, 31, 0.045) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: radial-gradient(
-    ellipse 65% 65% at 50% 48%,
-    #000 18%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(
-    ellipse 65% 65% at 50% 48%,
-    #000 18%,
-    transparent 76%
-  );
-  pointer-events: none;
-}
-
-.bgAura {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 680px;
-  height: 680px;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  background: radial-gradient(
-    circle,
-    rgba(109, 40, 217, 0.13) 0%,
-    rgba(139, 92, 246, 0.05) 42%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
-/* anéis pulsantes suaves atrás do card (assinatura UnBot) */
-.pulse {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 620px;
-  height: 620px;
-  transform: translate(-50%, -50%);
-  z-index: 0;
-  pointer-events: none;
-}
-.ring {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(109, 40, 217, 0.22);
-  opacity: 0;
-  animation: ubp-prem-pulse 4.2s ease-out infinite;
-}
-.ring:nth-child(2) {
-  animation-delay: 1.4s;
-}
-.ring:nth-child(3) {
-  animation-delay: 2.8s;
-}
-@keyframes ubp-prem-pulse {
-  0% {
-    transform: scale(0.55);
-    opacity: 0.55;
-  }
-  100% {
-    transform: scale(1.22);
-    opacity: 0;
-  }
 }
 
 /* card principal */
 .card {
-  position: relative;
-  z-index: 1;
   width: 100%;
-  max-width: 490px;
-  padding: clamp(28px, 4.5vw, 40px) clamp(22px, 4vw, 36px);
-  border-radius: 24px;
+  max-width: 440px;
+  padding: clamp(28px, 4.5vw, 38px) clamp(22px, 4vw, 34px);
+  border-radius: 20px;
   border: 1px solid #e6e5eb;
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 30px 70px -34px rgba(23, 21, 31, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: #ffffff;
+  box-shadow: 0 12px 32px -20px rgba(23, 21, 31, 0.14);
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -114,40 +32,50 @@
 
 .emblem {
   position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 19px;
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg, #f3eeff, #e8ddff);
-  border: 1px solid rgba(109, 40, 217, 0.2);
+  background: #f3eeff;
+  border: 1px solid rgba(109, 40, 217, 0.14);
   color: #6d28d9;
-  font-size: 1.75rem;
-  box-shadow: 0 14px 28px -14px rgba(109, 40, 217, 0.55);
+  font-size: 1.4rem;
+  animation: ubp-float 4.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes ubp-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
 }
 
 .emblemCheck {
   position: absolute;
-  right: -5px;
-  bottom: -5px;
-  width: 24px;
-  height: 24px;
+  right: -4px;
+  bottom: -4px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: grid;
   place-items: center;
   background: #157a4f;
   color: #ffffff;
-  font-size: 0.78rem;
-  border: 2.5px solid #ffffff;
-  box-shadow: 0 4px 10px -2px rgba(21, 122, 79, 0.5);
+  font-size: 0.68rem;
+  border: 2px solid #ffffff;
 }
 
 .title {
   margin: 18px 0 0;
-  font-size: clamp(1.7rem, 3.2vw, 2.15rem);
+  font-size: clamp(1.55rem, 3vw, 1.9rem);
   font-weight: 600;
-  letter-spacing: -0.032em;
-  line-height: 1.1;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
   color: #17151f;
 }
 
@@ -157,66 +85,52 @@
 }
 
 .subtitle {
-  margin: 9px 0 0;
+  margin: 8px 0 0;
   max-width: 34ch;
-  font-size: 0.94rem;
+  font-size: 0.92rem;
   line-height: 1.55;
   color: #64616f;
 }
 
-/* Passe Premium UnBot (estilo assinatura visual escura/violeta) */
+/* Resumo do passe Premium — superfície clara e discreta */
 .pass {
   position: relative;
+  overflow: hidden;
   width: 100%;
   margin-top: 24px;
-  padding: 20px 22px;
-  border-radius: 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
   text-align: left;
-  color: #ffffff;
-  overflow: hidden;
-  background: linear-gradient(135deg, #161124 0%, #2b1857 58%, #5b21b6 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow: 0 22px 44px -20px rgba(45, 26, 89, 0.65),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  background: #faf9fc;
+  border: 1px solid #e6e5eb;
+  color: #17151f;
 }
 
-.pass::before {
+.pass::after {
   content: "";
   position: absolute;
-  top: -45%;
-  right: -18%;
-  width: 210px;
-  height: 210px;
-  border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(196, 160, 255, 0.36),
-    transparent 68%
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 28%,
+    rgba(109, 40, 217, 0.045) 48%,
+    rgba(255, 255, 255, 0.7) 52%,
+    transparent 70%
   );
+  transform: translateX(-120%);
+  animation: ubp-soft-sheen 7.5s ease-in-out infinite 1s;
   pointer-events: none;
 }
 
-.passShine {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    115deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.14) 49%,
-    transparent 66%
-  );
-  transform: translateX(-120%);
-  animation: ubp-pass-shine 5.5s ease-in-out infinite 1.2s;
-  pointer-events: none;
-}
-@keyframes ubp-pass-shine {
+@keyframes ubp-soft-sheen {
   0%,
-  20% {
+  30% {
     transform: translateX(-120%);
   }
-  55%,
+  70%,
   100% {
-    transform: translateX(130%);
+    transform: translateX(120%);
   }
 }
 
@@ -232,148 +146,147 @@
 .passBrand {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-weight: 700;
-  font-size: 1rem;
-  letter-spacing: -0.02em;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  letter-spacing: -0.015em;
+  color: #17151f;
 }
 .passBrand img {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
 }
 
 .passStatus {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
+  padding: 4px 10px;
   border-radius: 100px;
-  background: rgba(200, 255, 46, 0.14);
-  border: 1px solid rgba(200, 255, 46, 0.36);
-  color: #c8ff2e;
+  background: #eefaf3;
+  border: 1px solid #b9e6cd;
+  color: #157a4f;
   font-family: "JetBrains Mono", ui-monospace, monospace;
   font-size: 0.65rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
+  font-weight: 600;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 .passDot {
+  position: relative;
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #c8ff2e;
-  box-shadow: 0 0 10px #c8ff2e;
+  background: #157a4f;
+}
+
+.passDot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: rgba(21, 122, 79, 0.45);
+  animation: ubp-dot-pulse 2.6s ease-out infinite;
+}
+
+@keyframes ubp-dot-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+  }
+  75%,
+  100% {
+    transform: scale(2.5);
+    opacity: 0;
+  }
 }
 
 .passDivider {
   position: relative;
   z-index: 1;
   height: 1px;
-  margin: 18px 0 16px;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.18),
-    rgba(255, 255, 255, 0.05)
-  );
+  margin: 14px 0;
+  background: #eceaf2;
 }
 
 .passFoot {
   position: relative;
   z-index: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .passMeta {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
 }
 .passLabel {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.58rem;
-  letter-spacing: 0.14em;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.6);
+  color: #8b8797;
 }
 .passValue {
   font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.9rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: #17151f;
 }
 
 .passTag {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 5px 11px;
+  padding: 5px 10px;
   border-radius: 100px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  font-family: "JetBrains Mono", ui-monospace, monospace;
-  font-size: 0.66rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: rgba(255, 255, 255, 0.94);
+  background: #f3eeff;
+  border: 1px solid rgba(109, 40, 217, 0.14);
+  font-family: "Inter", -apple-system, sans-serif;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: #6d28d9;
   white-space: nowrap;
 }
 
-/* ações */
+/* ação principal */
 .actions {
   width: 100%;
-  margin-top: 24px;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  margin-top: 22px;
 }
 
-.btnPrimary,
-.btnGhost {
+.btnPrimary {
+  width: 100%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   height: 46px;
-  padding: 0 18px;
+  padding: 0 20px;
   border-radius: 100px;
+  border: 1px solid transparent;
+  background: #6d28d9;
+  color: #ffffff;
   font-family: inherit;
   font-size: 0.92rem;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s,
-    box-shadow 0.2s;
-}
-
-.btnPrimary {
-  border: 1px solid transparent;
-  background: #6d28d9;
-  color: #ffffff;
-  box-shadow: 0 10px 24px -10px rgba(109, 40, 217, 0.78);
+  box-shadow: 0 8px 20px -12px rgba(109, 40, 217, 0.6);
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
 }
 .btnPrimary:hover {
   background: #5b21b6;
-  box-shadow: 0 14px 28px -10px rgba(109, 40, 217, 0.88);
+  box-shadow: 0 10px 24px -12px rgba(109, 40, 217, 0.72);
 }
-
-.btnGhost {
-  border: 1px solid #d2d0da;
-  background: #ffffff;
-  color: #17151f;
-}
-.btnGhost:hover {
-  border-color: #6d28d9;
-  color: #6d28d9;
-}
-
-.btnPrimary:active,
-.btnGhost:active {
+.btnPrimary:active {
   transform: translateY(1px);
 }
 
@@ -381,32 +294,22 @@
   .page {
     padding: 24px 14px;
   }
-  .pulse {
-    width: 380px;
-    height: 380px;
-  }
   .card {
-    border-radius: 20px;
-    padding: 26px 18px;
+    border-radius: 18px;
+    padding: 24px 18px;
   }
   .pass {
-    padding: 16px 16px;
-  }
-  .actions {
-    grid-template-columns: 1fr;
+    padding: 14px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ring,
-  .passShine {
+  .emblem,
+  .pass::after,
+  .passDot::after {
     animation: none;
   }
-  .pulse {
-    display: none;
-  }
-  .btnPrimary,
-  .btnGhost {
+  .btnPrimary {
     transition: none;
   }
 }

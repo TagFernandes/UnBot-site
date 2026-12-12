@@ -2,6 +2,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import '../styles/BridgePage.css';
 
 const BridgePage = () => {
   const { login } = useAuth();
@@ -24,39 +25,29 @@ const BridgePage = () => {
       }, 500);
     }
 
-    return () => {    if (timer) {
-      clearTimeout(timer);
-    }}
-  }, 
-  [location, navigate, login]);
+    return () => {
+      if (timer) {
+        clearTimeout(timer);
+      }
+    };
+  }, [location, navigate, login]);
 
   return (
-    <>
-      <div className="bridge-page">
-        <div className="spinner"></div>
+    <main
+      className="ub-bridge"
+      role="status"
+      aria-live="polite"
+      aria-label="Conectando sua sessão"
+    >
+      <div className="ub-bridge__content">
+        <div className="ub-bridge__brand" aria-hidden="true">
+          <img src="/favicon.svg" alt="" />
+          <span>UnBot</span>
+        </div>
+        <div className="ub-bridge__spinner" aria-hidden="true" />
+        <p className="ub-bridge__text">Conectando sua conta...</p>
       </div>
-      <style>{`
-        .bridge-page {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          height: 100vh;
-          background-color: #f5f5f5;
-        }
-        .spinner {
-          width: 50px;
-          height: 50px;
-          border: 6px solid #ddd;
-          border-top: 6px solid #3498db;
-          border-radius: 50%;
-          animation: spin 1s linear infinite;
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-      `}</style>
-    </>
+    </main>
   );
 };
 

@@ -203,7 +203,7 @@ function PixPayment() {
       activeMethod="pix"
       title="Acesso"
       accentWord="Premium"
-      subtitle="Escolha a forma de pagamento para finalizar sua compra."
+      subtitle="Desbloqueie bots ilimitados e automatize sua matrícula no SIGAA com segurança."
     >
       <div className="ubp__grid">
         {/* Coluna principal: Gerar PIX (clean com foco no símbolo PIX) */}

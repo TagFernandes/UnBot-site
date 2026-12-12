@@ -5,7 +5,6 @@ import {
   FiArrowRight,
   FiAward,
   FiCheck,
-  FiDownload,
   FiZap,
 } from 'react-icons/fi';
 import styles from './AlreadyPremiumPage.module.css';
@@ -19,32 +18,18 @@ const AlreadyPremiumPage = () => {
   return (
     <>
       <main className={styles.page}>
-        <div className={styles.bgGrid} aria-hidden />
-        <div className={styles.bgAura} aria-hidden />
-        <div className={styles.pulse} aria-hidden>
-          <span className={styles.ring} />
-          <span className={styles.ring} />
-          <span className={styles.ring} />
-        </div>
-
         <motion.section
           className={styles.card}
-          initial={reduce ? false : { opacity: 0, y: 20, scale: 0.97 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.5, ease }}
+          initial={reduce ? false : { opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, ease }}
         >
-          <motion.div
-            className={styles.emblem}
-            initial={reduce ? false : { scale: 0.8, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.45, delay: 0.08, ease }}
-            aria-hidden
-          >
+          <div className={styles.emblem} aria-hidden>
             <FiAward />
             <span className={styles.emblemCheck}>
               <FiCheck />
             </span>
-          </motion.div>
+          </div>
 
           <h1 className={styles.title}>
             Você já é <em>Premium</em>.
@@ -55,14 +40,7 @@ const AlreadyPremiumPage = () => {
             pagamento.
           </p>
 
-          <motion.div
-            className={styles.pass}
-            initial={reduce ? false : { opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.14, ease }}
-          >
-            <span className={styles.passShine} aria-hidden />
-
+          <div className={styles.pass}>
             <div className={styles.passTop}>
               <span className={styles.passBrand}>
                 <img src="/favicon.svg" alt="" aria-hidden />
@@ -86,20 +64,12 @@ const AlreadyPremiumPage = () => {
                 Bots ilimitados
               </span>
             </div>
-          </motion.div>
+          </div>
 
           <div className={styles.actions}>
             <Link to="/home" className={styles.btnPrimary}>
               Ir para o painel
               <FiArrowRight aria-hidden />
-            </Link>
-            <Link
-              to="/download"
-              state={{ from: '/home' }}
-              className={styles.btnGhost}
-            >
-              <FiDownload aria-hidden />
-              Baixar app
             </Link>
           </div>
         </motion.section>

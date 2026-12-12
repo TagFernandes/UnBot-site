@@ -1,0 +1,81 @@
+/* ============================================================= */
+/* UNBOT — BRIDGE (autenticação / redirecionamento)               */
+/* Mesma identidade visual de Home.css, Payment.css e resetData   */
+/* Escopo: .ub-bridge                                             */
+/* ============================================================= */
+
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+
+.ub-bridge {
+  --app-bg: #f5f5f7;
+  --app-surface: #ffffff;
+  --app-line: #e6e5eb;
+  --app-text: #17151f;
+  --app-muted: #64616f;
+  --app-accent: #6d28d9;
+
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.ub-bridge__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+}
+
+.ub-bridge__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--app-text);
+  margin-bottom: 4px;
+}
+
+.ub-bridge__brand img {
+  width: 22px;
+  height: 22px;
+  display: block;
+}
+
+.ub-bridge__spinner {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 3px solid rgba(109, 40, 217, 0.16);
+  border-top-color: var(--app-accent);
+  animation: ub-bridge-spin 0.75s linear infinite;
+}
+
+.ub-bridge__text {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--app-muted);
+  letter-spacing: -0.01em;
+}
+
+@keyframes ub-bridge-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ub-bridge__spinner {
+    animation-duration: 1.6s;
+  }
+}
