@@ -2,7 +2,7 @@ import React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { FaWindows } from "react-icons/fa";
 import { FiArrowLeft, FiCheck, FiShield, FiZap } from "react-icons/fi";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import "../styles/inicial.css";
 import "../styles/download.css";
 
@@ -14,7 +14,10 @@ const FEATURES = [
 
 const DownloadPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const reduce = useReducedMotion();
+  const cameFromHome = location.state?.from === "/home";
+  const backTarget = cameFromHome ? "/home" : "/";
 
   const handleDownload = () => {
     window.open(
@@ -48,8 +51,11 @@ const DownloadPage = () => {
           <span>UnBot</span>
         </a>
         <div className="ub-nav__cta">
-          <button className="ub-btn ub-btn--ghost" onClick={() => navigate("/")}>
-            <FiArrowLeft /> Página inicial
+          <button
+            className="ub-btn ub-btn--ghost"
+            onClick={() => navigate(backTarget)}
+          >
+            <FiArrowLeft /> {cameFromHome ? "Home" : "Página inicial"}
           </button>
         </div>
       </header>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
+import Cookies from "js-cookie";
 import {
   motion,
   useScroll,
@@ -9,13 +10,14 @@ import {
 } from "framer-motion";
 import {
   FiArrowRight,
+  FiUser,
   FiUserPlus,
   FiDownloadCloud,
   FiTarget,
   FiCheck,
   FiTerminal,
-  FiZap,
 } from "react-icons/fi";
+import { useAuth } from "../contexts/AuthContext";
 import "../styles/inicial.css";
 
 /* ============================================================= */
@@ -301,6 +303,8 @@ const LaunchGate = () => {
 
 function App() {
   const navigate = useNavigate();
+  const { isAuthenticated, isLoading } = useAuth();
+  const matricula = isAuthenticated ? Cookies.get("MatriculaSigaaBot") : null;
   const [scrolled, setScrolled] = useState(false);
   const heroRef = useRef(null);
 
@@ -319,6 +323,7 @@ function App() {
 
   const goSignup = useCallback(() => navigate("/cadastro"), [navigate]);
   const goLogin = useCallback(() => navigate("/login"), [navigate]);
+  const goHome = useCallback(() => navigate("/home"), [navigate]);
   const goDownload = useCallback(() => navigate("/download"), [navigate]);
 
   const stagger = {
@@ -345,12 +350,28 @@ function App() {
           <a href="#depoimentos">Depoimentos</a>
         </nav>
         <div className="ub-nav__cta">
-          <button className="ub-btn ub-btn--ghost" onClick={goLogin}>
-            Login
-          </button>
-          <button className="ub-btn ub-btn--solid" onClick={goSignup}>
-            Cadastre-se
-          </button>
+          {!isLoading &&
+            (isAuthenticated ? (
+              <>
+                <span className="ub-nav__user" title="Aluno conectado">
+                  <FiUser aria-hidden />
+                  <span>{matricula || "Conta ativa"}</span>
+                </span>
+                <button className="ub-btn ub-btn--solid" onClick={goHome}>
+                  <span className="ub-nav__home-long">Ir para a </span>Home
+                  <FiArrowRight />
+                </button>
+              </>
+            ) : (
+              <>
+                <button className="ub-btn ub-btn--ghost" onClick={goLogin}>
+                  Login
+                </button>
+                <button className="ub-btn ub-btn--solid" onClick={goSignup}>
+                  Cadastre-se
+                </button>
+              </>
+            ))}
         </div>
       </header>
 
@@ -379,13 +400,22 @@ function App() {
             </motion.p>
 
             <motion.div className="ub-hero__actions" variants={item}>
-              <button className="ub-btn ub-btn--solid ub-btn--lg ub-magnetic" onClick={goSignup}>
-                Garantir minha vaga
-                <FiArrowRight />
-              </button>
-              <button className="ub-btn ub-btn--link" onClick={goLogin}>
-                Possuo uma conta? Fazer login
-              </button>
+              {isAuthenticated ? (
+                <button className="ub-btn ub-btn--solid ub-btn--lg ub-magnetic" onClick={goHome}>
+                  Ir para a Home
+                  <FiArrowRight />
+                </button>
+              ) : (
+                <>
+                  <button className="ub-btn ub-btn--solid ub-btn--lg ub-magnetic" onClick={goSignup}>
+                    Garantir minha vaga
+                    <FiArrowRight />
+                  </button>
+                  <button className="ub-btn ub-btn--link" onClick={goLogin}>
+                    Possuo uma conta? Fazer login
+                  </button>
+                </>
+              )}
             </motion.div>
 
             <motion.div className="ub-hero__stats" variants={item}>
@@ -446,8 +476,11 @@ function App() {
             1 bot gratuito, infinitas possibilidades de matérias. Disponível apenas
             durante a matrícula extraordinária.
           </p>
-          <button className="ub-btn ub-btn--solid ub-btn--lg ub-magnetic" onClick={goSignup}>
-            Testar grátis
+          <button
+            className="ub-btn ub-btn--solid ub-btn--lg ub-magnetic"
+            onClick={isAuthenticated ? goHome : goSignup}
+          >
+            {isAuthenticated ? "Ir para a Home" : "Testar grátis"}
             <FiArrowRight />
           </button>
         </Reveal>
@@ -464,7 +497,11 @@ function App() {
             <button className="ub-footer__dl" onClick={goDownload}>
               Baixar o UnBot
             </button>
-            <a href="/cadastro">Teste grátis</a>
+            {isAuthenticated ? (
+              <a onClick={goHome}>Home</a>
+            ) : (
+              <a href="/cadastro">Teste grátis</a>
+            )}
           </div>
         </div>
         <div className="ub-footer__legal">

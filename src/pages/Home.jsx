@@ -58,10 +58,10 @@ function App() {
 
   useEffect(() => {
     const fetchData = async () => {
-        setIsLoading(true); // Inicia o carregamento
-        try {
-          const response = await api.post("/mainView");
-          console.log("Resposta do servidor:", response.data);
+      setIsLoading(true); // Inicia o carregamento
+      try {
+        const response = await api.post("/mainView");
+        console.log("Resposta do servidor:", response.data);
 
 
         setNenhumBot(true);
@@ -73,25 +73,25 @@ function App() {
           }
         }
 
-          if (typeof response.data.botsDisponiveis === "number") {
-            setBotsDisponiveis(response.data.botsDisponiveis);
-          }
-
-          const botData = Object.keys(response.data)
-            .filter(
-              (key) =>
-                key.startsWith("bot") && typeof response.data[key] === "object"
-            )
-            .map((key) => ({ ...response.data[key], botName: key }));
-
-          setBotDetails(botData);
-        } catch (error) {
-          console.error("Erro ao buscar dados:", error);
-          window.location.reload();
-        } finally {
-          setIsLoading(false); // Finaliza o carregamento
+        if (typeof response.data.botsDisponiveis === "number") {
+          setBotsDisponiveis(response.data.botsDisponiveis);
         }
-      };
+
+        const botData = Object.keys(response.data)
+          .filter(
+            (key) =>
+              key.startsWith("bot") && typeof response.data[key] === "object"
+          )
+          .map((key) => ({ ...response.data[key], botName: key }));
+
+        setBotDetails(botData);
+      } catch (error) {
+        console.error("Erro ao buscar dados:", error);
+        window.location.reload();
+      } finally {
+        setIsLoading(false); // Finaliza o carregamento
+      }
+    };
 
 
     fetchData();
@@ -141,13 +141,11 @@ function App() {
         <p className="ub-loading__sr" role="status">
           Carregando seus bots
         </p>
-        <div className="ub-panel__intro" aria-hidden>
+        <section className="ub-panel__hero" aria-hidden>
           <span className="ub-skel ub-skel--title" />
-          <span className="ub-skel ub-skel--sub" />
-        </div>
-        <div className="ub-balance" aria-hidden>
+          <div className="ub-panel__hero-divider" />
           <span className="ub-skel ub-skel--balance" />
-        </div>
+        </section>
         <section className="ub-group" aria-hidden>
           <div className="ub-group__head">
             <span className="ub-skel ub-skel--grouptitle" />
@@ -168,42 +166,40 @@ function App() {
 
   return shell(
     <>
-      <div className="ub-panel__intro">
+      <section className="ub-panel__hero">
         <h1 className="ub-panel__title">
           Seu <em>painel</em>.
         </h1>
-        <p className="ub-panel__sub">
-          Acompanhe cada bot em tempo real. Toque em um cartão para ver
-          disciplina, professor e horário.
-        </p>
-      </div>
 
-      <div className="ub-balance">
-        {isPremium ? (
-          <span className="ub-balance__premium">
-            <Premium />
-            <span className="ub-balance__label">
-              Bots ilimitados nesta conta
-            </span>
-          </span>
-        ) : (
-          <>
-            <span className="ub-balance__stat">
-              <span className="ub-balance__num">{botsDisponiveis}</span>
+        <div className="ub-panel__hero-divider" aria-hidden />
+
+        <div className="ub-balance">
+          {isPremium ? (
+            <span className="ub-balance__premium">
+              <Premium />
               <span className="ub-balance__label">
-                {botsDisponiveis === 1 ? "bot disponível" : "bots disponíveis"}
+                Bots ilimitados
               </span>
             </span>
-            <button
-              className="ubl-btn ubl-btn--solid ubl-btn--lg"
-              onClick={() => navigate("/payment/credit-card")}
-            >
-              <FiShoppingCart />
-              Comprar bots
-            </button>
-          </>
-        )}
-      </div>
+          ) : (
+            <>
+              <span className="ub-balance__stat">
+                <span className="ub-balance__num">{botsDisponiveis}</span>
+                <span className="ub-balance__label">
+                  {botsDisponiveis === 1 ? "bot disponível" : "bots disponíveis"}
+                </span>
+              </span>
+              <button
+                className="ubl-btn ubl-btn--solid ubl-btn--lg"
+                onClick={() => navigate("/payment/credit-card")}
+              >
+                <FiShoppingCart />
+                Comprar bots
+              </button>
+            </>
+          )}
+        </div>
+      </section>
 
       {nenhumBot === true ? (
         <section className="ub-empty">
@@ -217,7 +213,7 @@ function App() {
           </p>
           <button
             className="ubl-btn ubl-btn--ghost ubl-btn--lg"
-            onClick={() => navigate("/download")}
+            onClick={() => navigate("/download", { state: { from: "/home" } })}
           >
             <FiDownload />
             Baixar o UnBot

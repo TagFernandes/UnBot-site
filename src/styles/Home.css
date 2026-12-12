@@ -111,18 +111,32 @@
 }
 
 /* ============================================================= */
-/* CABEÇALHO DO PAINEL                                            */
+/* CABEÇALHO UNIFICADO DO PAINEL (título + saldo + compra)        */
 /* ============================================================= */
-.ub-panel__intro {
+.ub-panel__hero {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  align-items: center;
+  text-align: center;
+  gap: 20px;
+  padding: clamp(28px, 4vw, 40px) clamp(20px, 4vw, 36px);
+  border: 1px solid var(--app-line);
+  border-radius: 22px;
+  background: radial-gradient(
+      65% 110% at 50% 0%,
+      rgba(109, 40, 217, 0.08),
+      transparent 72%
+    ),
+    var(--app-surface);
+  box-shadow: 0 20px 50px -32px rgba(23, 21, 31, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
 .ub-panel__title {
   font-family: var(--display);
   font-weight: 600;
-  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  font-size: clamp(2rem, 4.2vw, 2.85rem);
   line-height: 1.05;
   letter-spacing: -0.035em;
   color: var(--app-text);
@@ -132,47 +146,55 @@
   color: var(--app-accent);
 }
 
-.ub-panel__sub {
-  color: var(--app-muted);
-  font-size: 1rem;
-  line-height: 1.55;
-  max-width: 46ch;
+.ub-panel__hero-divider {
+  width: min(440px, 100%);
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--app-line-strong) 25%,
+    var(--app-line-strong) 75%,
+    transparent
+  );
 }
 
-/* faixa de saldo + compra — sem caixa, só hairlines */
 .ub-balance {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: clamp(18px, 4vw, 40px);
+  gap: clamp(14px, 3vw, 24px);
   flex-wrap: wrap;
-  margin-top: clamp(26px, 4vw, 38px);
-  padding: 22px 0;
-  border-top: 1px solid var(--app-line);
-  border-bottom: 1px solid var(--app-line);
+  width: 100%;
   text-align: center;
 }
 
 .ub-balance__stat {
   display: inline-flex;
-  align-items: baseline;
-  gap: 10px;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 20px;
+  border-radius: 100px;
+  background: var(--app-accent-soft);
+  border: 1px solid color-mix(in srgb, var(--app-accent) 16%, transparent);
 }
 .ub-balance__num {
   font-family: var(--display);
-  font-size: 2.5rem;
+  font-size: 1.75rem;
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
   color: var(--app-accent);
 }
 .ub-balance__label {
-  font-size: 1rem;
-  color: var(--app-muted);
+  font-size: 0.96rem;
+  font-weight: 500;
+  color: var(--app-text);
 }
 .ub-balance__premium {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
   gap: 12px;
 }
 .ub-balance__premium .ub-balance__label {
@@ -384,16 +406,14 @@
 }
 
 .ub-skel--title {
-  width: min(300px, 70%);
-  height: 42px;
-}
-.ub-skel--sub {
-  width: min(420px, 90%);
-  height: 16px;
+  width: min(240px, 65%);
+  height: 40px;
+  margin: 0 auto;
 }
 .ub-skel--balance {
-  width: min(360px, 80%);
-  height: 46px;
+  width: min(360px, 85%);
+  height: 48px;
+  border-radius: 100px;
   margin: 0 auto;
 }
 .ub-skel--grouptitle {
@@ -569,9 +589,20 @@
 /* RESPONSIVO                                                     */
 /* ============================================================= */
 @media (max-width: 720px) {
+  .ub-panel__hero {
+    padding: 24px 18px;
+    border-radius: 18px;
+    gap: 16px;
+  }
   .ub-balance {
     flex-direction: column;
-    gap: 18px;
+    gap: 14px;
+  }
+  .ub-balance__stat {
+    padding: 9px 18px;
+  }
+  .ub-balance__num {
+    font-size: 1.55rem;
   }
   .ub-balance .ubl-btn {
     width: 100%;

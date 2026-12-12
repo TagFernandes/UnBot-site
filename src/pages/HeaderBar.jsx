@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react'; // Adicionado useCallback
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import Cookies from 'js-cookie';
 import '../styles/HeaderBar.css';
 import { useAuth } from '../contexts/AuthContext';
@@ -17,6 +17,7 @@ const HeaderBar = () => {
   const [username, setUsername] = useState('');
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
   const { logout } = useAuth();
   const dropdownRef = useRef(null);
 
@@ -86,8 +87,8 @@ const HeaderBar = () => {
   }, [navigate]);
 
   const handleRedirectDonwload = useCallback(() => {
-    navigate('/download');
-  }, [navigate]);
+    navigate('/download', { state: { from: location.pathname } });
+  }, [navigate, location.pathname]);
 
   const handleResetData = useCallback(() => {
     navigate('/resetData');

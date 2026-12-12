@@ -171,6 +171,25 @@
   }
 }
 
+@media (max-width: 720px) {
+  .ub-dl .ub-nav__cta .ub-btn--ghost {
+    display: inline-flex;
+    padding: 8px 14px;
+    font-size: 0.84rem;
+    gap: 6px;
+  }
+  .ub-dl__hero {
+    padding: 88px 16px 48px;
+  }
+  .ub-dl__copy {
+    gap: 18px;
+  }
+  .ub-dl__actions .ub-btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .ub-dl__aurora {
     animation: none;

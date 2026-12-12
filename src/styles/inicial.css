@@ -251,7 +251,27 @@
 }
 .ub-nav__links a:hover::after { transform: scaleX(1); transform-origin: left; }
 
-.ub-nav__cta { display: flex; gap: 12px; }
+.ub-nav__cta { display: flex; align-items: center; gap: 12px; }
+
+.ub-nav__user {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 15px;
+  border-radius: 100px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.ub-nav__user svg {
+  color: var(--lime);
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
 
 /* ============================================================= */
 /* HERO                                                           */
@@ -924,6 +944,35 @@
   .ub-review { width: 300px; }
   .ub-scrollcue { display: none; }
   .ub-scrollcue--inline { display: flex; }
-  .ub-nav { padding: 14px 20px; }
+  .ub-nav { padding: 12px 16px; gap: 10px; }
+  .ub-brand { font-size: 1.15rem; gap: 8px; flex-shrink: 0; }
+  .ub-brand img { width: 26px; height: 26px; }
+  .ub-nav__cta { gap: 8px; min-width: 0; }
   .ub-nav__cta .ub-btn--ghost { display: none; }
+  .ub-nav__home-long { display: none; }
+  .ub-nav__user {
+    padding: 6px 10px;
+    font-size: 0.72rem;
+    gap: 6px;
+    max-width: 125px;
+    overflow: hidden;
+  }
+  .ub-nav__user span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .ub-nav__cta .ub-btn--solid {
+    padding: 8px 14px;
+    font-size: 0.85rem;
+    gap: 6px;
+  }
+}
+
+@media (max-width: 400px) {
+  .ub-nav__user {
+    max-width: 96px;
+    padding: 5px 8px;
+    font-size: 0.68rem;
+  }
+  .ub-brand { font-size: 1.05rem; }
 }
