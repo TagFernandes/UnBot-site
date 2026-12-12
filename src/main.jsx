@@ -10,6 +10,7 @@ import ProtectedRoute from './components/ProtectedRoute';
 import Cadastro from './pages/Cadastro';
 import ResetPassord from './pages/ResetPass';
 import ResetData from './pages/ResetData';
+import DeleteAccount from './pages/DeleteAccount';
 import Inicial from './pages/inicial';
 import PixCode from './pages/pixCodePayment';
 import BridgePage from './pages/BridgePage';
@@ -28,13 +29,14 @@ ReactDOM.createRoot(document.getElementById('root')).render(
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Cadastro />} />
           <Route path="/reset_password" element={<ResetPassord />} />
-          <Route path="/download" element={<PaginaDownload/>} />
+          <Route path="/download" element={<PaginaDownload />} />
           <Route path="/home" element={<ProtectedRoute><Home /></ProtectedRoute>} />
           <Route path="/resetData" element={<ProtectedRoute><ResetData /></ProtectedRoute>} />
+          <Route path="/deleteAccount" element={<DeleteAccount />} />
           <Route path="/payment/pix/pixCodePayment/:id" element={<ProtectedRoute><ProtectedPaymentRoute><PixCode /></ProtectedPaymentRoute></ProtectedRoute>} />
           <Route path="/payment/credit-card" element={<ProtectedRoute><ProtectedPaymentRoute><CardPayment /></ProtectedPaymentRoute></ProtectedRoute>} />
           <Route path="/payment/pix" element={<ProtectedRoute><ProtectedPaymentRoute><PixPayment /></ProtectedPaymentRoute></ProtectedRoute>} />
-          
+
           {/* Rota para páginas inexistentes */}
           <Route path="*" element={<NotFound />} />
         </Routes>
